@@ -1,0 +1,13 @@
+.git
+.github
+.env
+__pycache__/
+*.pyc
+*.db
+.pytest_cache/
+automationTesting.py
+requirements-dev.txt
+README.md
+report.md
+docker-compose*.yml
+nginx.conf

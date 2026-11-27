@@ -1,0 +1,21 @@
+services:
+  api:
+    build: .
+    image: ${DOCKERUSERNAME:-local}/todo-api:latest
+    container_name: todo-api
+    ports:
+      - "8000:8000"
+    environment:
+      DB_PATH: /data/todos.db
+    volumes:
+      - todo-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  todo-data:

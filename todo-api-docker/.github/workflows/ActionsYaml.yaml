@@ -1,0 +1,52 @@
+name: Test, build and push Docker image
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    name: Run automation tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run automationTesting.py
+        run: python automationTesting.py
+
+  build-and-push:
+    name: Build and push image to Docker Hub
+    needs: test                       # only runs if every test passed
+    if: github.event_name == 'push'   # never push images from pull requests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Login to Docker Hub
+        run: |
+          echo "${{ secrets.DOCKERTOKEN }}" | docker login -u "${{ secrets.DOCKERUSERNAME }}" --password-stdin
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            -t ${{ secrets.DOCKERUSERNAME }}/todo-api:latest \
+            -t ${{ secrets.DOCKERUSERNAME }}/todo-api:${{ github.sha }} .
+
+      - name: Push Docker image
+        run: |
+          docker push ${{ secrets.DOCKERUSERNAME }}/todo-api:latest
+          docker push ${{ secrets.DOCKERUSERNAME }}/todo-api:${{ github.sha }}

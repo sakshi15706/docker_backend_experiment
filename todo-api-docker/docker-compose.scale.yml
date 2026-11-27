@@ -1,0 +1,25 @@
+# Bonus (tutorial Parts 6-7): several API instances behind an Nginx load balancer.
+# Run:  docker compose -f docker-compose.scale.yml up -d --build --scale api=2
+# Then: curl http://localhost:8080/health
+#
+# NOTE: all replicas share one SQLite file via the volume. That is fine for a
+# demo, but in production use a real database (PostgreSQL) - see report.md.
+services:
+  api:
+    build: .
+    environment:
+      DB_PATH: /data/todos.db
+    volumes:
+      - todo-data:/data
+
+  lb:
+    image: nginx:alpine
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api
+
+volumes:
+  todo-data:
